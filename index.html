@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ============================================================
+     ✏️  EDIT HERE: your name, tagline, bio, and contact links.
+     Change only the text between the quote marks.
+     ============================================================ -->
+<script>
+  const SITE = {
+    name:    "Artist Name",
+    tagline: "Paintings, drawings & mixed media",
+    bio:     "Write a few sentences about yourself and your work here. Where you're based, what you make, what inspires you.",
+    email:   "you@example.com",
+    instagram: "",   // e.g. "yourhandle"  (leave "" to hide)
+  };
+</script>
+<!-- ============================================================ -->
+
+<title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1c1b19; --muted:#6f6a62; --paper:#f7f4ef; --line:#e3ddd3; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font-family:Inter,system-ui,sans-serif; font-weight:300; line-height:1.6; }
+  a { color:inherit; }
+  header { padding:8vh 6vw 4vh; text-align:center; }
+  h1 { font-family:"Cormorant Garamond",serif; font-weight:400; font-size:clamp(2.6rem,7vw,5rem); letter-spacing:.01em; line-height:1.05; }
+  .tagline { font-family:"Cormorant Garamond",serif; font-style:italic; color:var(--muted); font-size:1.3rem; margin-top:.6rem; }
+  nav { margin-top:1.8rem; display:flex; gap:2rem; justify-content:center; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; }
+  nav a { text-decoration:none; border-bottom:1px solid transparent; padding-bottom:2px; }
+  nav a:hover { border-color:var(--ink); }
+
+  .gallery { columns:3 300px; column-gap:1.6rem; padding:2vh 6vw 8vh; }
+  .piece { break-inside:avoid; margin-bottom:1.6rem; cursor:zoom-in; }
+  .piece img { width:100%; display:block; background:var(--line); transition:opacity .3s; }
+  .piece:hover img { opacity:.88; }
+  .piece p { font-size:.82rem; color:var(--muted); margin-top:.5rem; }
+  .status { text-align:center; color:var(--muted); padding:4rem 6vw; font-style:italic; }
+
+  section.about { max-width:640px; margin:0 auto; padding:6vh 6vw 10vh; text-align:center; border-top:1px solid var(--line); }
+  section.about h2 { font-family:"Cormorant Garamond",serif; font-weight:400; font-size:2rem; margin-bottom:1rem; }
+  section.about p { color:#3c3933; }
+  .contact { margin-top:1.6rem; display:flex; gap:1.6rem; justify-content:center; font-size:.85rem; }
+  footer { text-align:center; font-size:.72rem; color:var(--muted); padding:0 0 4vh; }
+
+  .lightbox { position:fixed; inset:0; background:rgba(20,19,17,.94); display:none; align-items:center; justify-content:center; flex-direction:column; z-index:10; padding:4vh 4vw; }
+  .lightbox.open { display:flex; }
+  .lightbox img { max-width:100%; max-height:82vh; object-fit:contain; }
+  .lightbox p { color:#e8e3da; margin-top:1rem; font-family:"Cormorant Garamond",serif; font-size:1.25rem; font-style:italic; }
+  .lb-btn { position:absolute; background:none; border:0; color:#e8e3da; font-size:2.2rem; cursor:pointer; padding:1rem; font-weight:300; }
+  .lb-close { top:1vh; right:2vw; } .lb-prev { left:1vw; top:50%; transform:translateY(-50%); } .lb-next { right:1vw; top:50%; transform:translateY(-50%); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="name"></h1>
+  <div class="tagline" id="tagline"></div>
+  <nav><a href="#work">Work</a><a href="#about">About</a><a href="#about">Contact</a></nav>
+</header>
+
+<main id="work">
+  <div class="gallery" id="gallery"></div>
+  <div class="status" id="status">Loading artwork…</div>
+</main>
+
+<section class="about" id="about">
+  <h2>About</h2>
+  <p id="bio"></p>
+  <div class="contact" id="contact"></div>
+</section>
+
+<footer>© <span id="year"></span> <span id="footname"></span></footer>
+
+<div class="lightbox" id="lb">
+  <button class="lb-btn lb-close" aria-label="Close">×</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
+  <img id="lb-img" alt="">
+  <p id="lb-cap"></p>
+  <button class="lb-btn lb-next" aria-label="Next">›</button>
+</div>
+
+<script>
+// ---- Fill in text from SITE settings ----
+document.title = SITE.name;
+document.getElementById("name").textContent = SITE.name;
+document.getElementById("tagline").textContent = SITE.tagline;
+document.getElementById("bio").textContent = SITE.bio;
+document.getElementById("footname").textContent = SITE.name;
+document.getElementById("year").textContent = new Date().getFullYear();
+const contact = document.getElementById("contact");
+if (SITE.email) contact.insertAdjacentHTML("beforeend", `<a href="mailto:${SITE.email}">${SITE.email}</a>`);
+if (SITE.instagram) contact.insertAdjacentHTML("beforeend", `<a href="https://instagram.com/${SITE.instagram}" target="_blank" rel="noopener">Instagram</a>`);
+
+// ---- Turn a filename into a title: "blue-horizon_2025.jpg" -> "Blue Horizon 2025" ----
+function titleFrom(file) {
+  return file.replace(/\.[^.]+$/, "").replace(/^\d+[\s._-]+/, "").replace(/[_-]+/g, " ")
+             .replace(/\b\w/g, c => c.toUpperCase()).trim();
+}
+
+// ---- Find the GitHub repo automatically from the web address ----
+// user.github.io/        -> repo "user.github.io"
+// user.github.io/repo/   -> repo "repo"
+function repoInfo() {
+  const host = location.hostname;
+  if (!host.endsWith(".github.io")) return null;
+  const owner = host.split(".")[0];
+  const first = location.pathname.split("/").filter(Boolean)[0];
+  return { owner, repo: first || `${owner}.github.io` };
+}
+
+const IMG = /\.(jpe?g|png|gif|webp|avif)$/i;
+let pieces = [];
+
+async function load() {
+  const status = document.getElementById("status");
+  const info = repoInfo();
+  if (!info) { status.textContent = "Artwork will appear here once the site is live on GitHub Pages."; return; }
+  try {
+    const res = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/contents/images`);
+    if (!res.ok) throw new Error(res.status);
+    const files = (await res.json()).filter(f => f.type === "file" && IMG.test(f.name));
+    // Newest-looking first if files start with numbers; otherwise alphabetical
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    pieces = files.map(f => ({ src: `images/${encodeURIComponent(f.name)}`, title: titleFrom(f.name) }));
+    if (!pieces.length) { status.textContent = "No artwork yet. Upload images to the “images” folder on GitHub."; return; }
+    status.remove();
+    const g = document.getElementById("gallery");
+    pieces.forEach((p, i) => {
+      g.insertAdjacentHTML("beforeend",
+        `<figure class="piece" data-i="${i}"><img src="${p.src}" alt="${p.title}" loading="lazy"><p>${p.title}</p></figure>`);
+    });
+    g.addEventListener("click", e => { const f = e.target.closest(".piece"); if (f) openLb(+f.dataset.i); });
+  } catch (err) {
+    status.textContent = "Couldn't load the gallery right now. Please refresh in a minute.";
+  }
+}
+
+// ---- Lightbox ----
+const lb = document.getElementById("lb"), lbImg = document.getElementById("lb-img"), lbCap = document.getElementById("lb-cap");
+let cur = 0;
+function openLb(i) { cur = (i + pieces.length) % pieces.length; lbImg.src = pieces[cur].src; lbImg.alt = lbCap.textContent = pieces[cur].title; lb.classList.add("open"); }
+function closeLb() { lb.classList.remove("open"); }
+lb.querySelector(".lb-close").onclick = closeLb;
+lb.querySelector(".lb-prev").onclick = e => { e.stopPropagation(); openLb(cur - 1); };
+lb.querySelector(".lb-next").onclick = e => { e.stopPropagation(); openLb(cur + 1); };
+lb.onclick = e => { if (e.target === lb) closeLb(); };
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") openLb(cur - 1); if (e.key === "ArrowRight") openLb(cur + 1);
+});
+
+load();
+</script>
+</body>
+</html>
